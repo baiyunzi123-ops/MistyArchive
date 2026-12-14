@@ -8,13 +8,15 @@ import { PrefKey, prefService } from '../storage/PrefService';
 /** 全局配色：深夜档案室（墨蓝 + 旧纸黄） */
 export class C {
   static readonly bg: string = '#0B1016';
-  static readonly panel: string = '#FFFFFF0D';
-  static readonly panelDeep: string = '#FFFFFF08';
-  static readonly line: string = '#FFFFFF14';
-  static readonly text: string = '#F2E9DA';
-  static readonly body: string = '#C7CEDA';
-  static readonly muted: string = '#7C8798';
+  static readonly panel: string = '#1B2431';
+  static readonly panelDeep: string = '#141B26';
+  static readonly line: string = '#FFFFFF1C';
+  static readonly text: string = '#F6F1E7';
+  static readonly body: string = '#D8DEE8';
+  static readonly muted: string = '#98A4B4';
   static readonly gold: string = '#E8C07A';
+  /** 金底/暖色底上使用的深色文字 */
+  static readonly ink: string = '#17130A';
   static readonly blue: string = '#7FB3D5';
   static readonly purple: string = '#C9A0DC';
   static readonly danger: string = '#E06C6C';
@@ -361,7 +363,7 @@ struct Index {
     Row() {
       Text(text)
         .fontSize(15)
-        .fontColor('#12161D')
+        .fontColor('C.ink')
         .fontWeight(FontWeight.Medium)
     }
     .width('100%')
@@ -567,7 +569,7 @@ struct Index {
               .fontColor(C.gold)
             Text(this.engine.nextHint())
               .fontSize(11)
-              .fontColor('#D9C7A6')
+              .fontColor('#EAD9B8')
               .layoutWeight(1)
               .margin({ left: 6 })
           }
@@ -669,7 +671,7 @@ struct Index {
           .height(20)
           .textAlign(TextAlign.Center)
           .borderRadius(10)
-          .backgroundColor(item.unlocked ? '#E8C07A1F' : '#FFFFFF0A')
+          .backgroundColor(item.unlocked ? '#2A3342' : '#FFFFFF0A')
         Column() {
           Text(item.choice.label)
             .fontSize(14 * this.fontScale)
@@ -678,7 +680,7 @@ struct Index {
           if (item.choice.detail.length > 0) {
             Text(item.choice.detail)
               .fontSize(11)
-              .fontColor(item.unlocked ? C.muted : '#565E6C')
+              .fontColor(item.unlocked ? C.muted : '#8A95A5')
               .width('100%')
               .margin({ top: 4 })
           }
@@ -708,7 +710,7 @@ struct Index {
     .width('100%')
     .padding(13)
     .borderRadius(14)
-    .backgroundColor(item.unlocked ? '#FFFFFF0D' : '#FFFFFF05')
+    .backgroundColor(item.unlocked ? C.panel : C.panelDeep)
     .border({ width: 1, color: item.unlocked ? this.toneColor(item.choice.tone) : '#FFFFFF10' })
     .margin({ bottom: 10 })
     .animation({ duration: 200 })
@@ -801,7 +803,7 @@ struct Index {
         if (found && clue.keyEvidence) {
           Text('关键')
             .fontSize(9)
-            .fontColor('#12161D')
+            .fontColor('C.ink')
             .padding({ left: 5, right: 5, top: 2, bottom: 2 })
             .borderRadius(5)
             .backgroundColor(C.gold)
@@ -815,7 +817,7 @@ struct Index {
 
       Text(found ? clue.summary : '在 ' + this.cluePlaceName(clue.id) + ' 继续调查')
         .fontSize(11)
-        .fontColor(found ? C.body : '#5B6472')
+        .fontColor(found ? C.body : '#7E8999')
         .width('100%')
         .margin({ top: 6 })
         .maxLines(2)
@@ -824,7 +826,7 @@ struct Index {
     .width('100%')
     .padding(12)
     .borderRadius(12)
-    .backgroundColor(found ? '#FFFFFF0D' : '#FFFFFF05')
+    .backgroundColor(found ? C.panel : C.panelDeep)
     .border({ width: 1, color: found ? '#FFFFFF18' : '#FFFFFF0A' })
     .margin({ bottom: 8 })
     .onClick(() => {
@@ -890,7 +892,7 @@ struct Index {
           Row() {
             Text('◈ 关键证据：可用于指认陈砚的证据链')
               .fontSize(11)
-              .fontColor('#D9C7A6')
+              .fontColor('#EAD9B8')
           }
           .width('100%')
           .padding(10)
@@ -985,7 +987,7 @@ struct Index {
           .width('100%')
           .padding(14)
           .borderRadius(14)
-          .backgroundColor('#FFFFFF06')
+          .backgroundColor(C.panelDeep)
           .border({ width: 1, color: '#E06C6C26' })
         }
         .width('100%')
@@ -1016,7 +1018,7 @@ struct Index {
       if (info.empty) {
         Text('还没有写入进度')
           .fontSize(11)
-          .fontColor('#5F6875')
+          .fontColor('#828D9D')
           .width('100%')
           .margin({ top: 8 })
       } else {
@@ -1138,7 +1140,7 @@ struct Index {
           Row() {
             Text('◈ ' + this.ending.verdict)
               .fontSize(11)
-              .fontColor(this.ending.tone === 'good' ? '#D9C7A6' : '#E4A0A0')
+              .fontColor(this.ending.tone === 'good' ? '#EAD9B8' : '#E4A0A0')
           }
           .width('100%')
           .padding(12)
@@ -1244,7 +1246,7 @@ struct Index {
 
         Text('设置会写入 Preferences，下次打开仍然有效。')
           .fontSize(10)
-          .fontColor('#5F6875')
+          .fontColor('#828D9D')
           .width('100%')
           .margin({ top: 18 })
       }
@@ -1266,7 +1268,7 @@ struct Index {
   @Builder settingOption(label: string, scale: number) {
     Text(label)
       .fontSize(12)
-      .fontColor(this.fontScale === scale ? '#12161D' : C.body)
+      .fontColor(this.fontScale === scale ? 'C.ink' : C.body)
       .layoutWeight(1)
       .height(38)
       .textAlign(TextAlign.Center)
@@ -1298,7 +1300,7 @@ struct Index {
         Row() {
           Text('继续调查')
             .fontSize(14)
-            .fontColor('#12161D')
+            .fontColor('C.ink')
             .layoutWeight(1)
             .height(44)
             .textAlign(TextAlign.Center)
@@ -1346,7 +1348,7 @@ struct Index {
         Row() {
           Text('确认重开')
             .fontSize(14)
-            .fontColor('#12161D')
+            .fontColor('C.ink')
             .layoutWeight(1)
             .height(44)
             .textAlign(TextAlign.Center)
@@ -1385,7 +1387,7 @@ struct Index {
     Row() {
       Text(this.toastText)
         .fontSize(12)
-        .fontColor('#12161D')
+        .fontColor('C.ink')
         .lineHeight(18)
     }
     .padding({ left: 16, right: 16, top: 10, bottom: 10 })
