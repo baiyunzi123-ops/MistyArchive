@@ -46,6 +46,12 @@ struct Index {
   @State routeTick: number = 0;
   /** 剧情版本号：选择/读档/重开后自增，强制剧情页按最新节点重渲染 */
   @State storyTick: number = 0;
+  /** 当前节点/场景的镜像：模板直接读取这些基本类型字段，避免经 engine 中转导致依赖链断裂 */
+  @State nodeId: string = 'n01_brief';
+  @State nodeTitle: string = '';
+  @State nodeSpeaker: string = '';
+  @State nodeBody: string = '';
+  @State sceneId: string = 'lab';
 
   private engine: StoryEngine = new StoryEngine(new GameStore());
   private pendingResume: GameState | null = null;
@@ -69,6 +75,7 @@ struct Index {
     } catch (error) {
       this.showToast('本地存储初始化失败，本局进度不会被保存');
     }
+    this.syncNode();
     this.ready = true;
   }
 
@@ -96,6 +103,17 @@ struct Index {
     this.toastTimer = setTimeout(() => {
       this.toastOn = false;
     }, 2000);
+  }
+
+  /** 把引擎当前节点/场景同步到组件 @State 镜像，触发剧情页按最新内容重渲染 */
+  private syncNode(): void {
+    const node = this.engine.currentNode();
+    this.nodeId = node.id;
+    this.nodeTitle = node.title;
+    this.nodeSpeaker = node.speaker;
+    this.nodeBody = node.body;
+    this.sceneId = this.engine.currentScene().id;
+    this.storyTick = this.storyTick + 1;
   }
 
   private go(route: string): void {
@@ -128,7 +146,7 @@ struct Index {
       }
     }
     this.engine.reset();
-    this.storyTick = this.storyTick + 1;
+    this.syncNode();
     this.showResume = false;
     this.showRestart = false;
     this.go('story');
@@ -143,7 +161,7 @@ struct Index {
       return;
     }
     this.engine.loadState(state);
-    this.storyTick = this.storyTick + 1;
+    this.syncNode();
     this.showResume = false;
     this.go('story');
   }
@@ -151,6 +169,8 @@ struct Index {
   private async onChoose(choiceId: string): Promise<void> {
     const result: ChooseResult = this.engine.choose(choiceId);
     if (!result.ok) {
+      // 选项已失效（节点已前进），先把界面校正到引擎当前节点，避免残留旧选项可点
+      this.syncNode();
       this.showToast(result.message);
       return;
     }
@@ -164,8 +184,8 @@ struct Index {
       this.showToast('获得线索 · ' + result.gained[0].title);
     }
     await this.autoSave();
-    // 引擎已切到下一节点，自增版本号让剧情页立即按新节点重渲染
-    this.storyTick = this.storyTick + 1;
+    // 引擎已切到下一节点，同步镜像字段让剧情页立即按新节点重渲染
+    this.syncNode();
   }
 
   private async saveToSlot(slot: number): Promise<void> {
@@ -188,7 +208,7 @@ struct Index {
       return;
     }
     this.engine.loadState(state);
-    this.storyTick = this.storyTick + 1;
+    this.syncNode();
     if (state.endingId !== '') {
       this.ending = this.engine.baseEnding(state.endingId);
     }
@@ -257,20 +277,25 @@ struct Index {
     return this.store.trust > 0 ? '+' + this.store.trust : '' + this.store.trust;
   }
 
+  private currentScene(): Scene {
+    const scene = this.engine.sceneById(this.sceneId);
+    return scene !== null ? scene : this.engine.currentScene();
+  }
+
   private sceneAccent(): string {
-    return this.engine.currentScene().accent;
+    return this.currentScene().accent;
   }
 
   private currentTitle(): string {
-    return this.engine.currentNode().title;
+    return this.nodeTitle;
   }
 
   private currentSpeaker(): string {
-    return this.engine.currentNode().speaker;
+    return this.nodeSpeaker;
   }
 
   private currentBody(): string {
-    return this.engine.currentNode().body;
+    return this.nodeBody;
   }
 
   // ---------------- 通用装饰 ----------------
@@ -539,13 +564,13 @@ struct Index {
 
   @Builder storyView() {
     Column() {
-      this.backBar(this.engine.currentScene().name, 'home')
+      this.backBar(this.currentScene().name, 'home')
 
       Column() {
         Row() {
-          Text(this.engine.currentScene().icon)
+          Text(this.currentScene().icon)
             .fontSize(13)
-          Text(this.engine.currentScene().place)
+          Text(this.currentScene().place)
             .fontSize(11)
             .fontColor(this.sceneAccent())
             .margin({ left: 6 })
