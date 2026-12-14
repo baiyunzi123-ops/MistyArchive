@@ -44,6 +44,8 @@ struct Index {
   @State activeClueId: string = '';
   @State ending: Ending = new Ending('', '', '', 'good', '', [], '');
   @State routeTick: number = 0;
+  /** 剧情版本号：选择/读档/重开后自增，强制剧情页按最新节点重渲染 */
+  @State storyTick: number = 0;
 
   private engine: StoryEngine = new StoryEngine(new GameStore());
   private pendingResume: GameState | null = null;
@@ -126,6 +128,7 @@ struct Index {
       }
     }
     this.engine.reset();
+    this.storyTick = this.storyTick + 1;
     this.showResume = false;
     this.showRestart = false;
     this.go('story');
@@ -140,6 +143,7 @@ struct Index {
       return;
     }
     this.engine.loadState(state);
+    this.storyTick = this.storyTick + 1;
     this.showResume = false;
     this.go('story');
   }
@@ -160,6 +164,8 @@ struct Index {
       this.showToast('获得线索 · ' + result.gained[0].title);
     }
     await this.autoSave();
+    // 引擎已切到下一节点，自增版本号让剧情页立即按新节点重渲染
+    this.storyTick = this.storyTick + 1;
   }
 
   private async saveToSlot(slot: number): Promise<void> {
@@ -182,6 +188,7 @@ struct Index {
       return;
     }
     this.engine.loadState(state);
+    this.storyTick = this.storyTick + 1;
     if (state.endingId !== '') {
       this.ending = this.engine.baseEnding(state.endingId);
     }
@@ -586,6 +593,7 @@ struct Index {
       Scroll() {
         Column() {
           Column() {
+            Text(this.storyTick.toString()).width(0).height(0).opacity(0)
             Row() {
               Text(this.currentSpeaker())
                 .fontSize(11)
@@ -613,6 +621,7 @@ struct Index {
           .backgroundColor(C.panel)
           .border({ width: 1, color: C.line })
           .animation({ duration: 280, curve: Curve.EaseOut })
+          .id('node-' + this.storyTick)
 
           Column() {
             Text('你的选择')
