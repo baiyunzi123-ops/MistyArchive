@@ -117,10 +117,9 @@ struct Index {
   }
 
   private go(route: string): void {
-    animateTo({ duration: 260, curve: Curve.EaseOut }, () => {
-      this.route = route;
-      this.routeTick = this.routeTick + 1;
-    });
+    // 路由切换同步赋值，避免在 await 之后由动画帧延迟提交，导致页面不跳转
+    this.route = route;
+    this.routeTick = this.routeTick + 1;
   }
 
   private async autoSave(): Promise<void> {
