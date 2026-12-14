@@ -263,7 +263,15 @@ export class StoryEngine {
 
   /** 当前节点的全部选项，含锁定状态 */
   visibleChoices(): ChoiceView[] {
-    const node = this.currentNode();
+    return this.choicesOfNode(this.store.nodeId);
+  }
+
+  /** 指定节点的全部选项，含锁定状态（页面按镜像节点计算，避免中转取到旧节点） */
+  choicesOfNode(nodeId: string): ChoiceView[] {
+    const node = this.nodeById(nodeId);
+    if (node === null) {
+      return [];
+    }
     const result: ChoiceView[] = [];
     for (let i = 0; i < node.choices.length; i++) {
       const choice = node.choices[i];

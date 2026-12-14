@@ -655,9 +655,9 @@ struct Index {
               .width('100%')
               .margin({ bottom: 10 })
 
-            ForEach(this.engine.visibleChoices(), (item: ChoiceView, index: number) => {
+            ForEach(this.engine.choicesOfNode(this.nodeId), (item: ChoiceView, index: number) => {
               this.choiceCard(item, index)
-            }, (item: ChoiceView) => item.choice.id)
+            }, (item: ChoiceView) => this.nodeId + '-' + item.choice.id)
           }
           .width('100%')
           .margin({ top: 16 })
