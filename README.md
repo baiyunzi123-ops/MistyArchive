@@ -151,66 +151,10 @@ DevEco 中右键 `entry/src/test/StoryEngine.test.ets` → `Run 'StoryEngineTest
 | `docs/screenshots/04-save.png` | 存档页（自动存档 + 3 个手动槽） | 剧情页点"存档" |
 | `docs/screenshots/05-ending.png` | 结局页（真相结局 + 评级） | 走完真相路线 |
 
-## 八、录屏脚本（约 90 秒）
 
-1. **0:00–0:10** 冷启动 → 首页，念标题"迷雾档案，三个场景、六条线索、两个结局"。
-2. **0:10–0:25** 点"接受调查" → B402 现场，指出顶部进度条、线索 0/6、"下一步：检查门禁读卡器"。
-3. **0:25–0:40** 检查读卡器 → 拿到线索碎片，浮层提示"获得线索"；回到现场，指出原本锁定的"去档案室"已解锁。
-4. **0:40–1:00** 档案室拿台账与监控登记 → 线索板展示 4 条线索，点开关键证据看详情。
-5. **1:00–1:15** 学生会办公室对峙 → 提交指认陈砚 → 进入真相结局，读出"证据链完整（3/3）· 结案评级 A"。
-6. **1:15–1:30** 杀掉进程重新打开 → 弹出"发现未完成的档案"，点"继续调查"，回到断点；再演示"重开一份档案"。
 
-录制方式：Windows 用 `Win + G`（Xbox Game Bar）或手机自带录屏；输出 MP4 放 `docs/demo.mp4`。
 
-## 九、GitHub 协作
 
-仓库建议名：`misty-archive`，公开仓库，初始化时不要勾选 README / .gitignore（本工程已有）。
 
-### 9.1 成员 A（仓库所有者）
 
-本机若未安装 Git，先装 [Git for Windows](https://git-scm.com/download/win) 或在 DevEco Studio 里 `File > Settings > Version Control > Git` 指向 git.exe。
 
-```bash
-cd MistyArchive
-git init
-git add .
-# 先把 B 负责的两个目录从首次提交里摘出来，保证提交记录真实可追溯
-git reset entry/src/main/ets/storage entry/src/ohosTest
-git commit -m "feat: 初始化工程与剧情引擎（3 场景 / 12 节点 / 6 线索 / 2 结局）"
-git branch -M main
-git remote add origin https://github.com/<A的账号>/misty-archive.git
-git push -u origin main
-```
-
-然后在 GitHub 仓库 `Settings > Collaborators` 邀请 B 的账号。
-
-### 9.2 成员 B
-
-```bash
-git clone https://github.com/<A的账号>/misty-archive.git
-cd misty-archive
-git checkout -b feat/storage
-```
-
-用 DevEco Studio 打开工程，确认 `entry/src/main/ets/storage` 与 `entry/src/ohosTest` 下是自己的内容后提交：
-
-```bash
-git add entry/src/main/ets/storage entry/src/ohosTest docs/软件需求说明书.md
-git commit -m "feat(storage): RDB 存档槽、Preferences 偏好与持久化测试"
-git push -u origin feat/storage
-```
-
-在 GitHub 发起 Pull Request → A Review 合并。最终 `Insights > Contributors` 应出现两个人。
-
-> 提交信息约定：`feat(engine)`、`feat(storage)`、`test(persistence)`、`docs`。禁止代提交，禁止把两人代码压在同一个提交里。
-
-## 十、需求对照
-
-| 课程要求 | 完成情况 |
-| --- | --- |
-| ArkTS/ArkUI 真实交互与业务逻辑 | 12 节点状态机 + 条件系统 + 6 条真实分支，非静态页面 |
-| 核心数据持久化 | RDB 4 个槽位 + Preferences 偏好，杀进程可恢复 |
-| 《软件需求说明书》入库 | `docs/软件需求说明书.md` |
-| 至少 6 条自动化测试 | 12 条，覆盖正常/边界/异常，两人各 ≥5 条 |
-| README 含功能、环境、截图、运行方法 | 本文档（截图位待真机补拍） |
-| 真实录屏 | 脚本见第八节，`docs/demo.mp4` 待录制 |
