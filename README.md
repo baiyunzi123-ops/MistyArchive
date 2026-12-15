@@ -20,7 +20,7 @@
 | 线索板 | 按场景分组，未获得的线索显示"在哪里找"，已获得可查看详情 | `Index.clueView` |
 | 关键状态提示 | 顶部常驻"下一步目标"，实时根据线索与标记计算 | `StoryEngine.nextHint` |
 | 阶段进度 | 接案 → 取证 → 核验 → 判断 → 结案，五段进度条 + 百分比 | `StoryEngine.progress` |
-| 存档与重开 | 自动存档 + 3 个手动槽，进程结束后可恢复；重开清空自动档 | `storage/SaveService.ets` |
+| 存档与重开 | 自动存档 + 3 个手动槽，RDB 为主存储、Preferences 兜底双写，进程结束后可恢复；重开清空自动档 | `storage/SaveService.ets` |
 | 断点恢复 | 启动时检测未完成档案，弹窗询问"继续 / 重新开始" | `Index.aboutToAppear` |
 | 阅读设置 | 字号三档 + 关键提示开关，写入 Preferences | `storage/PrefService.ets` |
 
@@ -47,7 +47,7 @@ MistyArchive/
 │   ├── data/StoryData.ets            # 剧情数据：3 场景、12 节点、6 线索、2 结局
 │   ├── engine/GameStore.ets          # 运行时状态容器（@Observed）
 │   ├── engine/StoryEngine.ets        # 剧情引擎：条件判定、选项执行、结局判定、下一步提示
-│   ├── storage/SaveService.ets       # RDB 存档槽 + 事件日志
+│   ├── storage/SaveService.ets       # RDB 存档槽（主）+ Preferences 兜底 + 事件日志
 │   ├── storage/PrefService.ets       # Preferences 偏好
 │   ├── pages/Index.ets               # 全部界面：首页/剧情/线索板/存档/结局/弹层
 │   ├── entryability/EntryAbility.ets
