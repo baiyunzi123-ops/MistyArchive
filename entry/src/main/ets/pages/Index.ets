@@ -91,7 +91,9 @@ struct Index {
     if (!saveService.isReady()) {
       return;
     }
-    this.slots = await saveService.listSlots();
+    const list = await saveService.listSlots();
+    // 整体替换为新数组副本，确保 @State 感知到列表变更
+    this.slots = list.map((item: SlotInfo) => item);
   }
 
   private showToast(text: string): void {
@@ -192,9 +194,18 @@ struct Index {
       this.showToast('存储未就绪');
       return;
     }
-    await saveService.save(this.engine.snapshot(), slot);
-    await this.refreshSlots();
-    this.showToast('已保存到存档 ' + slot);
+    try {
+      await saveService.save(this.engine.snapshot(), slot);
+      await this.refreshSlots();
+      const target = this.slots[slot];
+      if (target === undefined || target.empty) {
+        this.showToast('存档未写入成功，请重试');
+        return;
+      }
+      this.showToast('已保存到存档 ' + slot);
+    } catch (error) {
+      this.showToast('存档写入失败，请重试');
+    }
   }
 
   private async loadFromSlot(slot: number): Promise<void> {
@@ -220,9 +231,13 @@ struct Index {
     if (!saveService.isReady()) {
       return;
     }
-    await saveService.remove(slot);
-    await this.refreshSlots();
-    this.showToast('已删除存档 ' + slot);
+    try {
+      await saveService.remove(slot);
+      await this.refreshSlots();
+      this.showToast('已删除存档 ' + slot);
+    } catch (error) {
+      this.showToast('删除存档失败，请重试');
+    }
   }
 
   private async changeFont(scale: number): Promise<void> {
@@ -554,6 +569,9 @@ struct Index {
       if (route === 'setting') {
         this.showSetting = true;
       } else {
+        if (route === 'save') {
+          this.refreshSlots();
+        }
         this.go(route);
       }
     })
@@ -979,7 +997,7 @@ struct Index {
         Column() {
           ForEach(this.slots, (info: SlotInfo) => {
             this.slotCard(info)
-          }, (info: SlotInfo) => 'slot' + info.slot)
+          }, (info: SlotInfo) => 'slot' + info.slot + '_' + info.updatedAt + (info.empty ? '_e' : '_f'))
 
           Column() {
             Text('危险操作')

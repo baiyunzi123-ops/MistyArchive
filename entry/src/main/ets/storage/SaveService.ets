@@ -62,7 +62,7 @@ export class SaveService {
     return stage + ' · ' + state.clues.length + ' 条线索';
   }
 
-  /** 写入指定槽位（存在则覆盖） */
+  /** 写入指定槽位（存在则覆盖）；写入失败或结果回读为空时抛错，避免界面误报成功 */
   async save(state: GameState, slot: number): Promise<void> {
     if (slot < 0 || slot > 3) {
       throw new Error('存档槽位不合法：' + slot);
@@ -78,7 +78,10 @@ export class SaveService {
       'summary': this.summaryOf(state),
       'updated_at': Date.now()
     };
-    await store.insert('t_save', bucket, relationalStore.ConflictResolution.ON_CONFLICT_REPLACE);
+    const rowId = await store.insert('t_save', bucket, relationalStore.ConflictResolution.ON_CONFLICT_REPLACE);
+    if (typeof rowId !== 'number' || rowId < 0) {
+      throw new Error('存档写入失败，槽位 ' + slot);
+    }
   }
 
   /** 读取指定槽位；空槽或损坏的存档返回 null */
@@ -115,17 +118,30 @@ export class SaveService {
     const predicates = new relationalStore.RdbPredicates('t_save');
     const resultSet = await store.query(predicates,
       ['slot', 'stage', 'trust', 'clue_count', 'ending_id', 'summary', 'updated_at']);
+    const col = (name: string): number => resultSet.getColumnIndex(name);
+    const safeLong = (index: number, def: number): number => {
+      if (index < 0) {
+        return def;
+      }
+      return resultSet.getLong(index);
+    };
+    const safeString = (index: number, def: string): string => {
+      if (index < 0) {
+        return def;
+      }
+      return resultSet.getString(index);
+    };
     if (resultSet.goToFirstRow()) {
       do {
-        const slot = resultSet.getLong(resultSet.getColumnIndex('slot'));
+        const slot = safeLong(col('slot'), -1);
         if (slot >= 0 && slot < list.length) {
           list[slot] = new SlotInfo(slot,
-            resultSet.getLong(resultSet.getColumnIndex('stage')),
-            resultSet.getLong(resultSet.getColumnIndex('trust')),
-            resultSet.getLong(resultSet.getColumnIndex('clue_count')),
-            resultSet.getString(resultSet.getColumnIndex('ending_id')),
-            resultSet.getString(resultSet.getColumnIndex('summary')),
-            resultSet.getLong(resultSet.getColumnIndex('updated_at')),
+            safeLong(col('stage'), 0),
+            safeLong(col('trust'), 0),
+            safeLong(col('clue_count'), 0),
+            safeString(col('ending_id'), ''),
+            safeString(col('summary'), ''),
+            safeLong(col('updated_at'), 0),
             false);
         }
       } while (resultSet.goToNextRow());
