@@ -1,6 +1,7 @@
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 
+/** 偏好键名常量，集中管理 Preferences 的 key，避免页面与服务之间散落魔法字符串 */
 export class PrefKey {
   static readonly LAST_AUTO_SAVE: string = 'last_auto_save_at';
   static readonly FONT_SCALE: string = 'font_scale';
