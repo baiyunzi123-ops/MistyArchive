@@ -110,6 +110,7 @@ export class GameStore {
 
 /** 统一的"游戏内时间"刻度：按真实时间的时:分展示，方便 README 截图与测试复现 */
 export class StoryClock {
+  /** 取当前本地时间，格式化为 HH:mm；不做时区换算，仅用于时间线展示 */
   static stamp(): string {
     const now = new Date();
     const hour = now.getHours() < 10 ? '0' + now.getHours() : '' + now.getHours();
