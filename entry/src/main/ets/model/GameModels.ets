@@ -12,6 +12,7 @@ export enum GameStage {
   DONE = 4
 }
 
+/** 把阶段数值映射为界面上展示的中文阶段名；超出范围时回落为「已结案」 */
 export function stageName(stage: number): string {
   if (stage <= GameStage.ACCEPT) {
     return '接案';
@@ -28,7 +29,10 @@ export function stageName(stage: number): string {
   return '已结案';
 }
 
-/** 线索编号常量，避免在剧情与测试里散落魔法字符串 */
+/**
+ * 线索编号常量，避免在剧情与测试里散落魔法字符串。
+ * 编号与 StoryData.ets 中的线索定义一一对应，新增线索时需同步补充此处常量。
+ */
 export class ClueId {
   static readonly READER: string = 'c_reader';
   static readonly PAPER: string = 'c_paper';
@@ -43,7 +47,10 @@ export class ClueId {
   ];
 }
 
-/** 关键标记：记录玩家的选择，后续节点与结局都用它做判断 */
+/**
+ * 关键标记：记录玩家的选择，后续节点与结局都用它做判断。
+ * 标记只增不删，作为流程分支与条件判断的依据，不直接面向玩家展示。
+ */
 export class Flag {
   static readonly ACCEPTED: string = 'accepted';
   static readonly ASKED_WHY: string = 'asked_why';
@@ -61,6 +68,7 @@ export class Flag {
   static readonly CHEN_DENIED: string = 'chen_denied';
 }
 
+/** 结局编号常量：与 StoryData.ets 中的两个结局定义一一对应，新增结局时需同步补充 */
 export class EndingId {
   static readonly TRUTH: string = 'end_truth';
   static readonly WRONG: string = 'end_wrong';
