@@ -179,6 +179,11 @@ export class StoryEngine {
 
   // ---------------- 条件 ----------------
 
+  /**
+   * 判定当前状态是否满足选项 / 节点的解锁条件。
+   * 依次校验线索数下限、必备线索、任一必备线索、必备标记、排除标记与信任值下限；
+   * 任一项不满足即返回 false，且不修改任何运行时状态。
+   */
   meets(req: Require): boolean {
     if (req.cluesMin > 0 && this.store.clues.length < req.cluesMin) {
       return false;
